@@ -1009,43 +1009,49 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
     if (MODE === 'live_web') {
       const ok = document.createElement('div');
       ok.className = 'done-ok';
-      ok.textContent = '你的选择已自动保存回调研后台，直接关闭页面即可，无需发送文件。';
+      ok.textContent = '你的选择已自动保存，直接关闭页面即可。';
       box.append(ok);
-    } else if (feishuUrl) {
+      stage.append(box);
+      return;
+    }
+
+    if (feishuUrl) {
       const ok = document.createElement('div');
       ok.className = 'done-ok';
-      ok.textContent = '结果已自动填好：点下方蓝色按钮进入确认页，无需登录、点一下「提交」即可自动归档。';
+      ok.textContent = '感谢帮忙选品！点下方按钮进入确认页，无需登录，再点一下「提交」就完成啦。';
       box.append(ok);
-    } else {
-      const note = document.createElement('p');
-      note.className = 'done-note';
-      note.textContent = '当前为离线抽卡模式：点下方按钮复制结果直接粘贴发回微信，或下载 JSON 文件发送。';
-      box.append(note);
+
+      const btns = document.createElement('div');
+      btns.className = 'done-buttons';
+      const feishuLink = document.createElement('a');
+      feishuLink.className = 'btn-action btn-like';
+      feishuLink.href = feishuUrl;
+      feishuLink.style.textDecoration = 'none';
+      feishuLink.innerHTML = icon('send') + '<span>提交结果</span>';
+      btns.append(feishuLink);
+      box.append(btns);
+      stage.append(box);
+      return;
     }
+
+    const note = document.createElement('p');
+    note.className = 'done-note';
+    note.textContent = '当前为离线抽卡模式：点下方按钮复制结果发回即可。';
+    box.append(note);
 
     const replyText = REPLY_PREFIX + JSON.stringify(recordedEvents);
     const ta = document.createElement('textarea');
     ta.readOnly = true;
     ta.value = replyText;
     ta.id = 'reply-box';
-    if (MODE === 'live_web' || feishuUrl) ta.hidden = true;
 
     const btns = document.createElement('div');
     btns.className = 'done-buttons';
 
-    if (feishuUrl) {
-      const feishuLink = document.createElement('a');
-      feishuLink.className = 'btn-action btn-like';
-      feishuLink.href = feishuUrl;
-      feishuLink.style.textDecoration = 'none';
-      feishuLink.innerHTML = icon('send') + '<span>一键提交结果到飞书（已自动填好）</span>';
-      btns.append(feishuLink);
-    }
-
     const copyBtn = document.createElement('button');
     copyBtn.type = 'button';
-    copyBtn.className = feishuUrl ? 'btn-action' : 'btn-action btn-like';
-    copyBtn.innerHTML = icon('copy') + '<span>' + (feishuUrl ? '备用：复制结果文本发回微信' : '一键复制结果（直接粘贴发回微信）') + '</span>';
+    copyBtn.className = 'btn-action btn-like';
+    copyBtn.innerHTML = icon('copy') + '<span>一键复制结果（直接粘贴发回微信）</span>';
     copyBtn.onclick = async () => {
       try {
         await navigator.clipboard.writeText(replyText);
@@ -1074,8 +1080,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     };
 
-    if (MODE !== 'live_web') btns.append(copyBtn);
-    btns.append(dlBtn);
+    btns.append(copyBtn, dlBtn);
     box.append(btns, ta);
     stage.append(box);
   }
