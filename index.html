@@ -1,7 +1,8 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>3D 打印选品抽卡 · 第一阶段第 1 批（15 品）</title>
 <style>
@@ -725,6 +726,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   function attachDrag(card, sLike, sPass, sSkip) {
     let startX = 0, startY = 0, dx = 0, dy = 0, dragging = false;
     card.addEventListener('pointerdown', e => {
+      if (pendingChoice || isAnimating) return;
       if (e.target.closest('video, button, a, input, textarea')) return;
       dragging = true;
       startX = e.clientX;
@@ -759,13 +761,27 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
     card.addEventListener('pointercancel', finish);
   }
 
+  let isAnimating = false;
+
   function animateOut(card, choice) {
-    const tx = choice === 'like' ? 380 : choice === 'dislike' ? -380 : 0;
-    const ty = choice === 'skip' ? -320 : 20;
-    const rot = choice === 'like' ? 16 : choice === 'dislike' ? -16 : 0;
-    card.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotate(${rot}deg)`;
+    if (isAnimating) return;
+    if (choice === 'like' || choice === 'dislike') {
+      // Keep the current card visible with its stamp while the price/tag drawer is open (never show a blank back card!)
+      card.style.transform = '';
+      card.style.opacity = '1';
+      const sLike = card.querySelector('.stamp.like');
+      const sPass = card.querySelector('.stamp.pass');
+      const sSkip = card.querySelector('.stamp.skip');
+      if (sLike) sLike.style.opacity = choice === 'like' ? '1' : '0';
+      if (sPass) sPass.style.opacity = choice === 'dislike' ? '1' : '0';
+      if (sSkip) sSkip.style.opacity = '0';
+      handleChoice(choice);
+      return;
+    }
+    isAnimating = true;
+    card.style.transform = 'translate3d(0px, -320px, 0)';
     card.style.opacity = '0';
-    setTimeout(() => handleChoice(choice), 190);
+    setTimeout(() => { isAnimating = false; handleChoice(choice); }, 190);
   }
 
   function handleChoice(choice) {
