@@ -153,21 +153,46 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   z-index: 3;
   background: transparent;
   border: none;
-  padding: 0;
+  padding: 0 10px;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  -webkit-tap-highlight-color: transparent;
 }
-.tap-prev { left: 0; }
-.tap-next { right: 0; }
+.tap-prev { left: 0; justify-content: flex-start; }
+.tap-next { right: 0; justify-content: flex-end; }
+.tap-arrow {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(24, 26, 25, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(6px);
+  color: #fffefa;
+  font-size: 20px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  transition: transform 140ms ease, background 140ms ease;
+}
+.tap-zone:active .tap-arrow {
+  transform: scale(0.9);
+  background: rgba(24, 26, 25, 0.78);
+}
 .media-badge {
   position: absolute;
   left: 12px;
   bottom: 12px;
   z-index: 4;
   font-size: 12px;
+  font-weight: 500;
   padding: 4px 10px;
   border-radius: 99px;
-  background: rgba(24, 26, 25, 0.72);
+  background: rgba(24, 26, 25, 0.76);
+  backdrop-filter: blur(6px);
   color: #fffefa;
+  pointer-events: none;
 }
 .stamp {
   position: absolute;
@@ -644,18 +669,22 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
       const badge = document.createElement('span');
       badge.className = 'media-badge';
       const roleName = cur.role === 'cover' ? '主图' : cur.role === 'video' ? '视频演示' : (cur.timepoint_seconds != null ? `画面 ${cur.timepoint_seconds}s` : '详情图');
-      badge.textContent = media.length > 1 ? `${roleName} · ${mediaIndex + 1}/${media.length}` : roleName;
+      badge.textContent = media.length > 1 ? `${roleName} ${mediaIndex + 1}/${media.length} · 点左右切图` : roleName;
       mediaBox.append(badge);
     }
 
     if (media.length > 1) {
       const prevBtn = document.createElement('button');
+      prevBtn.type = 'button';
       prevBtn.className = 'tap-zone tap-prev';
       prevBtn.setAttribute('aria-label', '上一张图');
+      prevBtn.innerHTML = '<span class="tap-arrow" aria-hidden="true">‹</span>';
       prevBtn.onclick = e => { e.stopPropagation(); mediaIndex = (mediaIndex - 1 + media.length) % media.length; renderCard(); };
       const nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
       nextBtn.className = 'tap-zone tap-next';
       nextBtn.setAttribute('aria-label', '下一张图');
+      nextBtn.innerHTML = '<span class="tap-arrow" aria-hidden="true">›</span>';
       nextBtn.onclick = e => { e.stopPropagation(); mediaIndex = (mediaIndex + 1) % media.length; renderCard(); };
       mediaBox.append(prevBtn, nextBtn);
     }
